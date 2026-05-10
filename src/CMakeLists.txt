@@ -1,0 +1,13 @@
+add_library(CXXBankCore STATIC)
+
+target_include_directories(CXXBankCore PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/third_party
+)
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(CXXBankCore PRIVATE -fcoroutines)
+endif()
+
+find_package(Threads REQUIRED)
+target_link_libraries(CXXBankCore PUBLIC Threads::Threads)
