@@ -1,4 +1,6 @@
-add_library(CXXBankCore STATIC)
+add_library(CXXBankCore STATIC
+    core/domain/AccountBase.cpp
+)
 
 target_include_directories(CXXBankCore PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
