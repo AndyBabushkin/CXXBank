@@ -3,6 +3,8 @@ add_library(CXXBankCore STATIC
     core/services/BankService.cpp
     core/storage/FilePersistence.cpp
     core/network/Protocol.cpp
+    server/BankServer.cpp
+    server/RequestHandler.cpp
 )
 
 target_include_directories(CXXBankCore PUBLIC

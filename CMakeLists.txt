@@ -7,4 +7,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_subdirectory(src)
 
+# Bank Server executable
+add_executable(CXXBankServer src/server/main.cpp)
+target_link_libraries(CXXBankServer PRIVATE CXXBankCore)
+
 option(BUILD_TESTS "Build tests" ON)
