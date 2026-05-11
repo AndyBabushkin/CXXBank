@@ -6,6 +6,7 @@ add_library(CXXBankCore STATIC
     server/BankServer.cpp
     server/RequestHandler.cpp
     client/ATMClient.cpp
+    client/ConsoleUI.cpp
 )
 
 target_include_directories(CXXBankCore PUBLIC
