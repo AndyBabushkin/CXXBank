@@ -1,5 +1,6 @@
 add_library(CXXBankCore STATIC
     core/domain/AccountBase.cpp
+    core/services/BankService.cpp
 )
 
 target_include_directories(CXXBankCore PUBLIC
