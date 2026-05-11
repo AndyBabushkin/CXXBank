@@ -16,3 +16,7 @@ add_executable(CXXBankClient src/client/main.cpp)
 target_link_libraries(CXXBankClient PRIVATE CXXBankCore)
 
 option(BUILD_TESTS "Build tests" ON)
+
+if(BUILD_TESTS)
+    add_subdirectory(tests)
+endif()
