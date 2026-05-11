@@ -5,6 +5,7 @@ add_library(CXXBankCore STATIC
     core/network/Protocol.cpp
     server/BankServer.cpp
     server/RequestHandler.cpp
+    client/ATMClient.cpp
 )
 
 target_include_directories(CXXBankCore PUBLIC
