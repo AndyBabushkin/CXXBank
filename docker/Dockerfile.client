@@ -1,5 +1,7 @@
 FROM gcc:13.2 AS builder
 
+RUN apt-get update && apt-get install -y cmake make && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /build
 COPY . .
 RUN mkdir -p build && cd build && \
@@ -7,6 +9,6 @@ RUN mkdir -p build && cd build && \
              -DCMAKE_EXE_LINKER_FLAGS="-static" && \
     cmake --build . -j$(nproc)
 
-FROM scratch
+FROM alpine:3.19
 COPY --from=builder /build/build/CXXBankClient /CXXBankClient
 CMD ["/CXXBankClient"]
