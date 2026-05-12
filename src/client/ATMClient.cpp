@@ -1,8 +1,9 @@
 #include "client/ATMClient.h"
-#include "core/exceptions/BankExceptions.h"
+#include <stdexcept>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <netdb.h>
 #include <unistd.h>
 
 namespace client
@@ -18,17 +19,27 @@ bool ATMClient::connect()
     socketFd_ = socket(AF_INET, SOCK_STREAM, 0);
     if (socketFd_ < 0) return false;
 
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(port_);
-    inet_pton(AF_INET, host_.c_str(), &addr.sin_addr);
+    struct addrinfo hints{}, *result;
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
 
-    if (::connect(socketFd_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0)
+    auto portStr = std::to_string(port_);
+    if (getaddrinfo(host_.c_str(), portStr.c_str(), &hints, &result) != 0)
     {
         close(socketFd_);
         socketFd_ = -1;
         return false;
     }
+
+    if (::connect(socketFd_, result->ai_addr, result->ai_addrlen) < 0)
+    {
+        freeaddrinfo(result);
+        close(socketFd_);
+        socketFd_ = -1;
+        return false;
+    }
+
+    freeaddrinfo(result);
     return true;
 }
 
@@ -45,7 +56,7 @@ network::Protocol::Response ATMClient::sendSync(const network::Protocol::Request
 
     char buf[4096];
     auto n = read(socketFd_, buf, sizeof(buf) - 1);
-    if (n <= 0) throw exceptions::NetworkError("Connection lost");
+    if (n <= 0) throw std::runtime_error("Connection lost");
     buf[n] = '\0';
     std::string line(buf);
     if (!line.empty() && line.back() == '\n') line.pop_back();
@@ -85,6 +96,7 @@ std::future<value::Money> ATMClient::getBalanceAsync(const value::AccountId& acc
         p["accountId"] = accountId.value();
         req.params = std::move(p);
         auto resp = sendSync(req);
+        if (!resp.ok) throw std::runtime_error(resp.data.value("message", "Unknown error"));
         return value::Money(resp.data["balanceKopecks"].get<int64_t>());
     });
 }
@@ -100,6 +112,7 @@ std::future<value::Money> ATMClient::depositAsync(const value::AccountId& accoun
         p["amountKopecks"] = amount.kopecks();
         req.params = std::move(p);
         auto resp = sendSync(req);
+        if (!resp.ok) throw std::runtime_error(resp.data.value("message", "Unknown error"));
         return value::Money(resp.data["newBalanceKopecks"].get<int64_t>());
     });
 }
@@ -115,6 +128,7 @@ std::future<value::Money> ATMClient::withdrawAsync(const value::AccountId& accou
         p["amountKopecks"] = amount.kopecks();
         req.params = std::move(p);
         auto resp = sendSync(req);
+        if (!resp.ok) throw std::runtime_error(resp.data.value("message", "Unknown error"));
         return value::Money(resp.data["newBalanceKopecks"].get<int64_t>());
     });
 }

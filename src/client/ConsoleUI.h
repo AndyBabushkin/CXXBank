@@ -15,6 +15,7 @@ public:
 
 private:
     void showMainMenu();
+    void handleCreateAccount();
     void handleBalanceInquiry();
     void handleDeposit();
     void handleWithdraw();
