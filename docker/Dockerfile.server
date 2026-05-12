@@ -1,0 +1,13 @@
+FROM gcc:13.2 AS builder
+
+WORKDIR /build
+COPY . .
+RUN mkdir -p build && cd build && \
+    cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF \
+             -DCMAKE_EXE_LINKER_FLAGS="-static" && \
+    cmake --build . -j$(nproc)
+
+FROM scratch
+COPY --from=builder /build/build/CXXBankServer /CXXBankServer
+EXPOSE 5000
+CMD ["/CXXBankServer", "--port", "5000"]
