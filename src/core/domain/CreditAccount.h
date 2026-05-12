@@ -2,6 +2,7 @@
 
 #include "core/domain/AccountBase.h"
 #include "core/exceptions/BankExceptions.h"
+#include "core/patterns/IInterestStrategy.h"
 
 namespace domain
 {
@@ -11,8 +12,9 @@ class CreditAccount final : public AccountBase
 public:
     CreditAccount(value::AccountId id, value::ClientId ownerId,
                   std::string accountName, value::Money creditLimit, double interestRate)
-        : AccountBase(std::move(id), std::move(ownerId), std::move(accountName)),
-          creditLimit_(creditLimit), interestRate_(interestRate) {}
+        : AccountBase(std::move(id), std::move(ownerId), std::move(accountName),
+                      std::make_unique<patterns::CreditInterestStrategy>(interestRate)),
+          creditLimit_(creditLimit) {}
 
     void withdraw(value::Money amount) override
     {
@@ -25,23 +27,11 @@ public:
         addTransaction(value::OperationType::Withdrawal, amount, std::optional(id_), std::nullopt);
     }
 
-    void accrueInterest() override
-    {
-        if (balance_.isNegative())
-        {
-            auto interest = value::Money(static_cast<int64_t>(
-                static_cast<double>(-balance_.kopecks()) * interestRate_));
-            balance_ -= interest;
-            addTransaction(value::OperationType::Interest, interest, std::nullopt, std::optional(id_));
-        }
-    }
-
     value::Money getCreditLimit() const { return creditLimit_; }
-    double getInterestRate() const { return interestRate_; }
+    double getInterestRate() const { return strategy_->getRate(); }
 
 private:
     value::Money creditLimit_;
-    double interestRate_;
 };
 
 } // namespace domain

@@ -8,22 +8,15 @@
 #include "core/value/Money.h"
 #include "core/domain/Client.h"
 #include "core/domain/AccountBase.h"
-#include "core/domain/CheckingAccount.h"
-#include "core/domain/SavingsAccount.h"
-#include "core/domain/CreditAccount.h"
 #include "core/storage/Repository.h"
+#include "core/services/AccountType.h"
 #include "core/services/CategoryLedger.h"
+#include "core/patterns/AccountFactory.h"
+#include "core/patterns/ITransactionCommand.h"
 #include "core/exceptions/BankExceptions.h"
 
 namespace services
 {
-
-enum class AccountType
-{
-    Checking,
-    Savings,
-    Credit
-};
 
 class BankService
 {
@@ -50,10 +43,13 @@ public:
 
     services::CategoryLedger& ledger() { return ledger_; }
 
+    void undoLast();
+
 private:
     storage::Repository<value::ClientId, domain::Client> clients_;
     storage::Repository<value::AccountId, domain::AccountBase> accounts_;
     services::CategoryLedger ledger_;
+    std::vector<std::unique_ptr<patterns::ITransactionCommand>> commandHistory_;
     int clientCounter_ = 0;
     int accountCounter_ = 0;
 };

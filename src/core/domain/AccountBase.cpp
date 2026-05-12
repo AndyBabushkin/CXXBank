@@ -5,8 +5,10 @@
 namespace domain
 {
 
-AccountBase::AccountBase(value::AccountId id, value::ClientId ownerId, std::string accountName)
-    : id_(std::move(id)), ownerId_(std::move(ownerId)), accountName_(std::move(accountName)) {}
+AccountBase::AccountBase(value::AccountId id, value::ClientId ownerId, std::string accountName,
+                         std::unique_ptr<patterns::IInterestStrategy> strategy)
+    : id_(std::move(id)), ownerId_(std::move(ownerId)),
+      accountName_(std::move(accountName)), strategy_(std::move(strategy)) {}
 
 void AccountBase::deposit(value::Money amount)
 {
@@ -14,6 +16,16 @@ void AccountBase::deposit(value::Money amount)
         throw exceptions::BankException("Cannot deposit negative amount");
     balance_ += amount;
     addTransaction(value::OperationType::Deposit, amount, std::nullopt, std::optional(id_));
+}
+
+void AccountBase::accrueInterest()
+{
+    auto interest = strategy_->calculateInterest(balance_);
+    if (interest != value::Money::zero())
+    {
+        balance_ += interest;
+        addTransaction(value::OperationType::Interest, interest, std::nullopt, std::optional(id_));
+    }
 }
 
 void AccountBase::addTransaction(value::OperationType type, value::Money amount,

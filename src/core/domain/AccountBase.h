@@ -7,6 +7,7 @@
 #include "core/value/ClientId.h"
 #include "core/value/Money.h"
 #include "core/domain/Transaction.h"
+#include "core/patterns/IInterestStrategy.h"
 
 namespace domain
 {
@@ -14,7 +15,8 @@ namespace domain
 class AccountBase
 {
 public:
-    AccountBase(value::AccountId id, value::ClientId ownerId, std::string accountName);
+    AccountBase(value::AccountId id, value::ClientId ownerId, std::string accountName,
+                std::unique_ptr<patterns::IInterestStrategy> strategy);
     AccountBase(const AccountBase&) = delete;
     AccountBase& operator=(const AccountBase&) = delete;
     AccountBase(AccountBase&&) noexcept = default;
@@ -23,13 +25,14 @@ public:
 
     void deposit(value::Money amount);
     virtual void withdraw(value::Money amount) = 0;
-    virtual void accrueInterest() = 0;
+    void accrueInterest();  // non-virtual: delegates to strategy
 
     value::Money getBalance() const { return balance_; }
     const value::AccountId& getId() const { return id_; }
     const value::ClientId& getOwnerId() const { return ownerId_; }
     const std::string& getName() const { return accountName_; }
     const std::vector<Transaction>& getHistory() const { return history_; }
+    const patterns::IInterestStrategy* getStrategy() const { return strategy_.get(); }
 
 protected:
     void addTransaction(value::OperationType type, value::Money amount,
@@ -42,6 +45,7 @@ protected:
     std::string accountName_;
     std::vector<Transaction> history_;
     int transactionCounter_ = 0;
+    std::unique_ptr<patterns::IInterestStrategy> strategy_;
 };
 
 } // namespace domain

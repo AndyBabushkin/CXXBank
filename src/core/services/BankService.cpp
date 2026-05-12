@@ -29,20 +29,9 @@ value::AccountId BankService::createAccount(const value::ClientId& clientId, Acc
     if (!client) throw exceptions::BankException("Client not found");
 
     auto accId = value::AccountId(std::format("ACC-{}", ++accountCounter_));
-    std::unique_ptr<domain::AccountBase> account;
-
-    switch (type)
-    {
-    case AccountType::Checking:
-        account = std::make_unique<domain::CheckingAccount>(accId, clientId, accountName, overdraftOrCreditLimit);
-        break;
-    case AccountType::Savings:
-        account = std::make_unique<domain::SavingsAccount>(accId, clientId, accountName, interestRate, minBalance);
-        break;
-    case AccountType::Credit:
-        account = std::make_unique<domain::CreditAccount>(accId, clientId, accountName, overdraftOrCreditLimit, interestRate);
-        break;
-    }
+    auto account = patterns::AccountFactory::create(
+        type, accId, clientId, accountName,
+        overdraftOrCreditLimit, interestRate, minBalance);
 
     accounts_.add(accId, std::shared_ptr<domain::AccountBase>(std::move(account)));
     client->addAccount(accId);
@@ -51,29 +40,23 @@ value::AccountId BankService::createAccount(const value::ClientId& clientId, Acc
 
 void BankService::deposit(const value::AccountId& accountId, value::Money amount)
 {
-    auto account = accounts_.find(accountId);
-    if (!account) throw exceptions::AccountNotFoundError(accountId);
-    account->deposit(amount);
-    ledger_.record(value::OperationType::Deposit, amount);
+    auto cmd = std::make_unique<patterns::DepositCommand>(accounts_, ledger_, accountId, amount);
+    cmd->execute();
+    commandHistory_.push_back(std::move(cmd));
 }
 
 void BankService::withdraw(const value::AccountId& accountId, value::Money amount)
 {
-    auto account = accounts_.find(accountId);
-    if (!account) throw exceptions::AccountNotFoundError(accountId);
-    account->withdraw(amount);
-    ledger_.record(value::OperationType::Withdrawal, amount);
+    auto cmd = std::make_unique<patterns::WithdrawCommand>(accounts_, ledger_, accountId, amount);
+    cmd->execute();
+    commandHistory_.push_back(std::move(cmd));
 }
 
 void BankService::transfer(const value::AccountId& from, const value::AccountId& to, value::Money amount)
 {
-    auto fromAcc = accounts_.find(from);
-    auto toAcc = accounts_.find(to);
-    if (!fromAcc) throw exceptions::AccountNotFoundError(from);
-    if (!toAcc) throw exceptions::AccountNotFoundError(to);
-    fromAcc->withdraw(amount);
-    toAcc->deposit(amount);
-    ledger_.record(value::OperationType::Transfer, amount);
+    auto cmd = std::make_unique<patterns::TransferCommand>(accounts_, ledger_, from, to, amount);
+    cmd->execute();
+    commandHistory_.push_back(std::move(cmd));
 }
 
 value::Money BankService::getBalance(const value::AccountId& accountId) const
@@ -108,6 +91,13 @@ const domain::AccountBase* BankService::findAccount(const value::AccountId& acco
 {
     auto account = accounts_.find(accountId);
     return account ? account.get() : nullptr;
+}
+
+void BankService::undoLast()
+{
+    if (commandHistory_.empty()) return;
+    commandHistory_.back()->undo();
+    commandHistory_.pop_back();
 }
 
 } // namespace services

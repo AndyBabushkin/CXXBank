@@ -2,6 +2,7 @@
 
 #include "core/domain/AccountBase.h"
 #include "core/exceptions/BankExceptions.h"
+#include "core/patterns/IInterestStrategy.h"
 
 namespace domain
 {
@@ -11,7 +12,8 @@ class CheckingAccount final : public AccountBase
 public:
     CheckingAccount(value::AccountId id, value::ClientId ownerId,
                     std::string accountName, value::Money overdraftLimit)
-        : AccountBase(std::move(id), std::move(ownerId), std::move(accountName)),
+        : AccountBase(std::move(id), std::move(ownerId), std::move(accountName),
+                      std::make_unique<patterns::NoInterestStrategy>()),
           overdraftLimit_(overdraftLimit) {}
 
     void withdraw(value::Money amount) override
@@ -23,8 +25,6 @@ public:
         balance_ -= amount;
         addTransaction(value::OperationType::Withdrawal, amount, std::optional(id_), std::nullopt);
     }
-
-    void accrueInterest() override {}
 
     value::Money getOverdraftLimit() const { return overdraftLimit_; }
 
