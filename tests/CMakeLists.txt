@@ -15,6 +15,8 @@ add_executable(CXXBankTests
     test_protocol.cpp
     test_persistence.cpp
     test_functional.cpp
+    test_patterns.cpp
+    test_coroutines.cpp
 )
 
 target_link_libraries(CXXBankTests PRIVATE CXXBankCore GTest::gtest_main)
