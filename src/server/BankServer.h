@@ -5,6 +5,7 @@
 #include <atomic>
 #include <mutex>
 #include "core/services/BankService.h"
+#include "server/RequestHandler.h"
 
 namespace server
 {
@@ -27,6 +28,7 @@ private:
     uint16_t port_;
     int serverFd_{-1};
     std::mutex serviceMutex_;
+    RequestHandler handler_;
     std::vector<std::thread> workers_;
     std::atomic<bool> running_{false};
     std::atomic<int> connectionCount_{0};

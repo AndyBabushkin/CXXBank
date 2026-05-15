@@ -65,7 +65,7 @@ void BankServer::handleClient(int clientFd)
 
         auto req = network::Protocol::parseRequest(line);
         std::lock_guard<std::mutex> lock(serviceMutex_);
-        auto resp = RequestHandler::handle(req, service_);
+        auto resp = handler_.handle(req, service_);
         auto out = network::Protocol::serializeResponse(resp);
         write(clientFd, out.c_str(), out.size());
     }
