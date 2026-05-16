@@ -10,5 +10,6 @@ RUN mkdir -p build && cd build && \
     cmake --build . -j$(nproc)
 
 FROM alpine:3.19
+RUN apk add --no-cache gcompat libc6-compat
 COPY --from=builder /build/build/CXXBankClient /CXXBankClient
 CMD ["/CXXBankClient"]
