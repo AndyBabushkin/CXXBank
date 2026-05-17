@@ -9,11 +9,12 @@
 #include "core/domain/Client.h"
 #include "core/domain/AccountBase.h"
 #include "core/storage/Repository.h"
-#include "core/services/AccountType.h"
+#include "core/domain/AccountType.h"
 #include "core/services/CategoryLedger.h"
 #include "core/patterns/AccountFactory.h"
 #include "core/patterns/ITransactionCommand.h"
 #include "core/exceptions/BankExceptions.h"
+#include "core/storage/IPersistence.h"
 
 namespace services
 {
@@ -45,13 +46,20 @@ public:
 
     void undoLast();
 
+    void setPersistence(std::shared_ptr<storage::IPersistence> persistence) { persistence_ = std::move(persistence); }
+    void loadFromPersistence();
+    void saveToPersistence() const;
+
 private:
+    void persistIfNeeded() const;
+
     storage::Repository<value::ClientId, domain::Client> clients_;
     storage::Repository<value::AccountId, domain::AccountBase> accounts_;
     services::CategoryLedger ledger_;
     std::vector<std::unique_ptr<patterns::ITransactionCommand>> commandHistory_;
     int clientCounter_ = 0;
     int accountCounter_ = 0;
+    std::shared_ptr<storage::IPersistence> persistence_;
 };
 
 } // namespace services

@@ -27,6 +27,7 @@ public:
         addTransaction(value::OperationType::Withdrawal, amount, std::optional(id_), std::nullopt);
     }
 
+    services::AccountType getAccountType() const override { return services::AccountType::Credit; }
     value::Money getCreditLimit() const { return creditLimit_; }
     double getInterestRate() const { return strategy_->getRate(); }
 

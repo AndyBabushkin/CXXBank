@@ -3,7 +3,7 @@
 #include "server/handlers/IRequestHandler.h"
 #include "core/value/ClientId.h"
 #include "core/value/Money.h"
-#include "core/services/AccountType.h"
+#include "core/domain/AccountType.h"
 
 namespace server::handlers
 {

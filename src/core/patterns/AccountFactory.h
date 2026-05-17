@@ -5,7 +5,7 @@
 #include "core/domain/CheckingAccount.h"
 #include "core/domain/SavingsAccount.h"
 #include "core/domain/CreditAccount.h"
-#include "core/services/AccountType.h"
+#include "core/domain/AccountType.h"
 #include "core/value/ClientId.h"
 #include "core/value/AccountId.h"
 #include "core/value/Money.h"

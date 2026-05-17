@@ -7,6 +7,7 @@
 #include "core/value/ClientId.h"
 #include "core/value/Money.h"
 #include "core/domain/Transaction.h"
+#include "core/domain/AccountType.h"
 #include "core/patterns/IInterestStrategy.h"
 
 namespace domain
@@ -25,7 +26,7 @@ public:
 
     void deposit(value::Money amount);
     virtual void withdraw(value::Money amount) = 0;
-    void accrueInterest();  // non-virtual: delegates to strategy
+    void accrueInterest();
 
     value::Money getBalance() const { return balance_; }
     const value::AccountId& getId() const { return id_; }
@@ -33,6 +34,11 @@ public:
     const std::string& getName() const { return accountName_; }
     const std::vector<Transaction>& getHistory() const { return history_; }
     const patterns::IInterestStrategy* getStrategy() const { return strategy_.get(); }
+
+    virtual services::AccountType getAccountType() const = 0;
+
+    void setBalanceForLoad(value::Money balance) { balance_ = balance; }
+    void setTransactionCounterForLoad(int counter) { transactionCounter_ = counter; }
 
 protected:
     void addTransaction(value::OperationType type, value::Money amount,

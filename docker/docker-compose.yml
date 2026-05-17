@@ -8,6 +8,10 @@ services:
       - "5000:5000"
     networks:
       - cxxbank-net
+    volumes:
+      - bank-data:/data
+    environment:
+      - BANK_DATA_PATH=/data
     healthcheck:
       test: ["CMD", "nc", "-z", "localhost", "5000"]
       interval: 5s
@@ -51,3 +55,6 @@ services:
 networks:
   cxxbank-net:
     driver: bridge
+
+volumes:
+  bank-data:

@@ -9,6 +9,7 @@ value::ClientId BankService::createClient(const std::string& name, const std::st
     auto id = value::ClientId(std::format("CL-{}", ++clientCounter_));
     auto client = std::make_shared<domain::Client>(id, name, pin);
     clients_.add(id, std::move(client));
+    persistIfNeeded();
     return id;
 }
 
@@ -35,6 +36,7 @@ value::AccountId BankService::createAccount(const value::ClientId& clientId, Acc
 
     accounts_.add(accId, std::shared_ptr<domain::AccountBase>(std::move(account)));
     client->addAccount(accId);
+    persistIfNeeded();
     return accId;
 }
 
@@ -43,6 +45,7 @@ void BankService::deposit(const value::AccountId& accountId, value::Money amount
     auto cmd = std::make_unique<patterns::DepositCommand>(accounts_, ledger_, accountId, amount);
     cmd->execute();
     commandHistory_.push_back(std::move(cmd));
+    persistIfNeeded();
 }
 
 void BankService::withdraw(const value::AccountId& accountId, value::Money amount)
@@ -50,6 +53,7 @@ void BankService::withdraw(const value::AccountId& accountId, value::Money amoun
     auto cmd = std::make_unique<patterns::WithdrawCommand>(accounts_, ledger_, accountId, amount);
     cmd->execute();
     commandHistory_.push_back(std::move(cmd));
+    persistIfNeeded();
 }
 
 void BankService::transfer(const value::AccountId& from, const value::AccountId& to, value::Money amount)
@@ -57,6 +61,7 @@ void BankService::transfer(const value::AccountId& from, const value::AccountId&
     auto cmd = std::make_unique<patterns::TransferCommand>(accounts_, ledger_, from, to, amount);
     cmd->execute();
     commandHistory_.push_back(std::move(cmd));
+    persistIfNeeded();
 }
 
 value::Money BankService::getBalance(const value::AccountId& accountId) const
@@ -79,6 +84,7 @@ void BankService::accrueAllInterest()
     {
         account->accrueInterest();
     }
+    persistIfNeeded();
 }
 
 const domain::Client* BankService::findClient(const value::ClientId& clientId) const
@@ -98,6 +104,24 @@ void BankService::undoLast()
     if (commandHistory_.empty()) return;
     commandHistory_.back()->undo();
     commandHistory_.pop_back();
+    persistIfNeeded();
+}
+
+void BankService::loadFromPersistence()
+{
+    if (!persistence_) return;
+    persistence_->load(clients_, accounts_, clientCounter_, accountCounter_);
+}
+
+void BankService::saveToPersistence() const
+{
+    if (!persistence_) return;
+    persistence_->save(clients_, accounts_, clientCounter_, accountCounter_);
+}
+
+void BankService::persistIfNeeded() const
+{
+    saveToPersistence();
 }
 
 } // namespace services

@@ -3,7 +3,7 @@
 #include "core/patterns/AccountFactory.h"
 #include "core/patterns/ITransactionCommand.h"
 #include "core/services/BankService.h"
-#include "core/services/AccountType.h"
+#include "core/domain/AccountType.h"
 #include "core/storage/Repository.h"
 #include "core/domain/AccountBase.h"
 #include "core/value/Money.h"

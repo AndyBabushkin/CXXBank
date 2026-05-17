@@ -26,6 +26,7 @@ public:
         addTransaction(value::OperationType::Withdrawal, amount, std::optional(id_), std::nullopt);
     }
 
+    services::AccountType getAccountType() const override { return services::AccountType::Checking; }
     value::Money getOverdraftLimit() const { return overdraftLimit_; }
 
 private:

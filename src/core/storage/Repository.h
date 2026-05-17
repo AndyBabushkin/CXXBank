@@ -32,6 +32,17 @@ public:
         return result;
     }
 
+    std::vector<std::pair<Id, std::shared_ptr<Entity>>> entries() const
+    {
+        std::vector<std::pair<Id, std::shared_ptr<Entity>>> result;
+        result.reserve(store_.size());
+        for (const auto& [id, entity] : store_)
+            result.emplace_back(id, entity);
+        return result;
+    }
+
+    void clear() { store_.clear(); }
+
     bool remove(const Id& id)
     {
         return store_.erase(id) > 0;
