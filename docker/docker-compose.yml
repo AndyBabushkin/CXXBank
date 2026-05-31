@@ -1,0 +1,60 @@
+services:
+  bank-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    container_name: cxxbank-server
+    ports:
+      - "5000:5000"
+    networks:
+      - cxxbank-net
+    volumes:
+      - bank-data:/data
+    environment:
+      - BANK_DATA_PATH=/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "5000"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  atm-client-1:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.client
+    container_name: cxxbank-atm-1
+    networks:
+      - cxxbank-net
+    depends_on:
+      bank-server:
+        condition: service_healthy
+    environment:
+      - BANK_SERVER_HOST=bank-server
+      - BANK_SERVER_PORT=5000
+      - ATM_ID=ATM-1
+    stdin_open: true
+    tty: true
+
+  atm-client-2:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.client
+    container_name: cxxbank-atm-2
+    networks:
+      - cxxbank-net
+    depends_on:
+      bank-server:
+        condition: service_healthy
+    environment:
+      - BANK_SERVER_HOST=bank-server
+      - BANK_SERVER_PORT=5000
+      - ATM_ID=ATM-2
+    stdin_open: true
+    tty: true
+
+networks:
+  cxxbank-net:
+    driver: bridge
+
+volumes:
+  bank-data:
